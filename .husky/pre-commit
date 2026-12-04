@@ -1,1 +1,12 @@
+# Secret scan of staged changes. Uses gitleaks when it is installed
+# (https://github.com/gitleaks/gitleaks); otherwise prints a notice and continues.
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --staged --redact --no-banner --verbose || {
+    echo "pre-commit: gitleaks found a possible secret in the staged changes. Commit blocked."
+    exit 1
+  }
+else
+  echo "pre-commit: gitleaks not found, secret scan skipped. Install it: https://github.com/gitleaks/gitleaks#installing"
+fi
+
 cd frontend && npx lint-staged
