@@ -38,7 +38,7 @@ Paths in backticks in the Code and Proof columns are checked by `tools/check_fea
 | Error tracking (Sentry) | live | `frontend/src/main.jsx` | none | Frontend errors are reported to Sentry. | Live bundle contains a Sentry ingest URL; dashboard not checked. |
 | Deploy pipeline | live | `.github/workflows/production.yml`, `.github/workflows/staging.yml` | `docs/release-status.md` | GitHub Actions deploys the frontend to Vercel and the API to Railway. | Push to `develop` = staging, push to `main` = production. |
 | Backend container | live | `backend/Dockerfile` | none | The API ships as a Docker image. | Railway builds it via `railway up`. |
-| PR checks (feature map) | building | `tools/check_feature_map.py` | none | don't claim | Checks map paths; warns when mapped code changes without a map update. |
+| PR checks (feature map) | building | `tools/check_feature_map.py`, `.github/workflows/checks.yml` | none | don't claim | Checks map paths; warns when mapped code changes without a map update. |
 | Pre-commit secret scan | building | `.husky/pre-commit` | none | don't claim | gitleaks on staged changes when installed; skipped with a notice otherwise. Hooks need root `npm install`. |
 
 ## Off, dropped and planned
@@ -52,7 +52,7 @@ Paths in backticks in the Code and Proof columns are checked by `tools/check_fea
 
 ## Known gaps / not built
 
-- No CI job runs the frontend or backend tests. Deploy workflows run only on push, not on pull requests.
+- No CI job runs the frontend or backend tests. Deploy workflows run only on push; the only pull request check is the feature map job in `.github/workflows/checks.yml`.
 - Rapid Fire, the phone code drawer, the rate limiter and Swagger have no automated tests.
 - The frontend unit tests (`node --test frontend/mockups/python-path/tests/*.test.mjs`) need `npm ci` in `frontend/` first; browser checks also need Playwright.
 - Swagger UI and `/api-docs` are reachable on the production API, contrary to `README.md`.
