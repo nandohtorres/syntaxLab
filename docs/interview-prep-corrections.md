@@ -1,11 +1,8 @@
 # Interview notes: corrections and scope
 
-Source snapshots read on 2026-10-19; originals remain unchanged:
+Source: a personal interview study guide and the notes it was built from. Neither is included in this repository; section and page references point to them.
 
-1. User-provided Google Docs download, `C:\Users\ferna\Downloads\Paycom Interview.pdf`, dated 2026-04-22, 21 pages. SHA-256: `67f179d434fdef94c32e381e6b60642a8918af26ce6474cb82aa932735340d3b`.
-2. `career/interview-prep/INTERVIEW_STUDY_GUIDE.md`, the reusable derivative. SHA-256: `554153eaa8cc318c7a08908b58121ce2b1a1fe747b7cce0ac6cb9f4b926ecef0`.
-
-The guide is a derivative of the PDF, not independent confirmation. Section/page references preserve provenance. This rewrite checks technical traps against primary documentation, labels added application/coaching exercises, omits private stories and company hiring claims, and keeps the required coding inventory at the original Blind 75. No historical COMPLETED marks are imported into progress.
+The guide is not independent confirmation. Section/page references preserve provenance. This rewrite checks technical traps against primary documentation, labels added application/coaching exercises, omits private stories and company hiring claims, and keeps the required coding inventory at the original Blind 75. No historical COMPLETED marks are imported into progress.
 
 Company-specific claims and private example answers are intentionally not reproduced. This is a new reusable rewrite; it does not overwrite either source. References were checked on 2026-10-19. Java-specific claims use Java scope; database examples identify PostgreSQL rather than generalizing every vendor.
 

@@ -26,10 +26,8 @@ README for commands, evidence paths and practical limits.
 
 ## Completed afterwards: interview study sheet and drills
 
-Read both requested sources in full, preserving their originals:
-
-1. `C:\Users\ferna\Downloads\Paycom Interview.pdf` (21 pages).
-2. `C:\Users\ferna\cursor projects\career\interview-prep\INTERVIEW_STUDY_GUIDE.md`.
+Built from a personal interview study guide and its notes (neither is
+included in this repository).
 
 Added an Interview prep tab to the standalone workspace with 29 topics ordered
 from fundamentals through application, 66 editor-based recall drills and 22

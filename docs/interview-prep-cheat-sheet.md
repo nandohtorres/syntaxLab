@@ -1,11 +1,8 @@
 # Interview cheat sheet and recall drills
 
-Source snapshots read on 2026-10-19; originals remain unchanged:
+Source: a personal interview study guide and the notes it was built from. Neither is included in this repository; section and page references point to them.
 
-1. User-provided Google Docs download, `C:\Users\ferna\Downloads\Paycom Interview.pdf`, dated 2026-04-22, 21 pages. SHA-256: `67f179d434fdef94c32e381e6b60642a8918af26ce6474cb82aa932735340d3b`.
-2. `career/interview-prep/INTERVIEW_STUDY_GUIDE.md`, the reusable derivative. SHA-256: `554153eaa8cc318c7a08908b58121ce2b1a1fe747b7cce0ac6cb9f4b926ecef0`.
-
-The guide is a derivative of the PDF, not independent confirmation. Section/page references preserve provenance. This rewrite checks technical traps against primary documentation, labels added application/coaching exercises, omits private stories and company hiring claims, and keeps the required coding inventory at the original Blind 75. No historical COMPLETED marks are imported into progress.
+The guide is not independent confirmation. Section/page references preserve provenance. This rewrite checks technical traps against primary documentation, labels added application/coaching exercises, omits private stories and company hiring claims, and keeps the required coding inventory at the original Blind 75. No historical COMPLETED marks are imported into progress.
 
 Use this in order: understand a short note, say it in your own words, write a quick response without looking, then compare. The standalone app's **Interview prep** tab provides the same material and editor-based rapid drills. SQL/code snippets here are self-reviewed, not executed or AI-graded. Answers/progress are stored only in your browser; use export/import to move devices.
 
