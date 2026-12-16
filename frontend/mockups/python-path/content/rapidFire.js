@@ -92,41 +92,45 @@ const levels = [
       { task: 'Try `missing = person["email"]`; on `KeyError` set `missing` to "none"', code: 'try:\n    missing = person["email"]\nexcept KeyError:\n    missing = "none"', check: 'assert missing == "none"', data: { missing: '"none"' }, tip: 'Add finally: for code that must run whether or not an error happened.' },
     ] },
   ] },
-  { id: '4', title: 'Functions, classes and scripts', concepts: [
-    { concept: 'Parameters', reps: [
-      { task: 'Define `full_name(first, last)` that returns `f"{first} {last}"`', code: 'def full_name(first, last):\n    return f"{first} {last}"', check: 'assert full_name("Ada", "Lovelace") == "Ada Lovelace"', data: { full_name: 'def full_name(first, last)' }, tip: 'Parameters are the names in the def line; arguments are the values you pass in.' },
-      { task: 'Call `full_name` with `last="Lovelace"` and `first="Ada"` as keywords, store the answer in `fn`', code: 'fn = full_name(last="Lovelace", first="Ada")', check: 'assert fn == "Ada Lovelace"', data: { fn: '"Ada Lovelace"' }, tip: 'Keyword arguments match by name, so their order does not matter.' },
+  { id: '4', title: 'Object-oriented Python', concepts: [
+    { concept: 'Classes and __init__', reps: [
+      { task: 'Define a class `Account` whose `__init__(self, owner, balance=0)` stores `owner` and `balance` on `self`', code: 'class Account:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance', check: 'assert Account("Ada").balance == 0 and Account("Ada", 5).owner == "Ada"', data: { Account: 'class Account' }, tip: '__init__ runs when an object is created; self is that new object.' },
+      { task: 'Create an `Account` for "Ada" with a balance of `100` and store it in `acct`', code: 'acct = Account("Ada", 100)', check: 'assert isinstance(acct, Account) and acct.balance == 100', data: { acct: 'Account(owner="Ada", balance=100)' }, tip: 'Calling a class like a function creates a new object, also called an instance.' },
     ] },
-    { concept: '*args and **kwargs', reps: [
-      { task: 'Define `add_all(*numbers)` that returns `sum(numbers)`', code: 'def add_all(*numbers):\n    return sum(numbers)', check: 'assert add_all(1, 2, 3) == 6 and add_all() == 0', data: { add_all: 'def add_all(*numbers)' }, tip: '*numbers collects any number of positional arguments into a tuple.' },
-      { task: 'Define `make_profile(**info)` that returns `info`', code: 'def make_profile(**info):\n    return info', check: 'assert make_profile(name="Ada", age=30) == {"name": "Ada", "age": 30}', data: { make_profile: 'def make_profile(**info)' }, tip: '**info collects keyword arguments into a dict.' },
-    ] },
-    { concept: 'Returning two values', reps: [
-      { task: 'Define `min_max(values)` that returns `min(values), max(values)`', code: 'def min_max(values):\n    return min(values), max(values)', check: 'assert min_max([3, 1, 2]) == (1, 3)', data: { min_max: 'def min_max(values)' }, tip: 'return a, b really returns one tuple: (a, b).' },
-      { task: 'Unpack `min_max(scores)` into `low` and `high`', code: 'low, high = min_max(scores)', check: 'assert low == 77 and high == 90', data: { low: '77', high: '90' }, tip: 'Unpacking needs exactly as many names as there are values.' },
-    ] },
-    { concept: 'Passing a list', reps: [
-      { task: 'Define `add_item(items, item)` that appends `item` to `items`, then call it with `cars` and "BMW"', code: 'def add_item(items, item):\n    items.append(item)\nadd_item(cars, "BMW")', check: 'assert cars == ["Chevy", "Ford", "Tesla", "BMW"]', data: { add_item: 'def add_item(items, item)', cars: '["Chevy", "Ford", "Tesla", "BMW"]' }, tip: 'The function gets the same list, not a copy, so changes made inside it stick.' },
-    ] },
-    { concept: 'Type hints', reps: [
-      { task: 'Define `rect_area(width: float, height: float) -> float` that returns `width * height`', code: 'def rect_area(width: float, height: float) -> float:\n    return width * height', check: 'assert rect_area(2.0, 3.5) == 7.0 and rect_area.__annotations__["return"] is float', data: { rect_area: 'def rect_area(width: float, height: float) -> float' }, tip: 'Type hints document what a function expects; Python does not enforce them when it runs.' },
-    ] },
-    { concept: 'Classes and objects', reps: [
-      { task: 'Define a class `Dog` whose `__init__(self, name)` sets `self.name` to `name`', code: 'class Dog:\n    def __init__(self, name):\n        self.name = name', check: 'assert Dog("Rex").name == "Rex"', data: { Dog: 'class Dog' }, tip: '__init__ runs when an object is created; self is that new object.' },
-      { task: 'Create a `Dog` named "Rex" and store it in `rex`', code: 'rex = Dog("Rex")', check: 'assert isinstance(rex, Dog) and rex.name == "Rex"', data: { rex: 'Dog(name="Rex")' }, tip: 'Calling a class like a function creates a new object, also called an instance.' },
-    ] },
-    { concept: 'Methods', reps: [
+    { concept: 'Methods and state', reps: [
       { task: 'Define a class `Counter`: `__init__` sets `self.count` to `0`, and `increment(self)` adds `1` to it', code: 'class Counter:\n    def __init__(self):\n        self.count = 0\n    def increment(self):\n        self.count += 1', check: '_counter = Counter()\n_counter.increment()\nassert _counter.count == 1', data: { Counter: 'class Counter' }, tip: 'A method is a function inside a class; its first parameter is always self.' },
       { task: 'Create `clicks` from `Counter()`, then call `clicks.increment()` twice', code: 'clicks = Counter()\nclicks.increment()\nclicks.increment()', check: 'assert clicks.count == 2', data: { clicks: 'Counter(count=2)' }, tip: 'Each object keeps its own attributes, so a second Counter starts at 0.' },
     ] },
-    { concept: 'Inheritance', reps: [
-      { task: 'Define `Puppy(Dog)` with a method `speak(self)` that returns `f"{self.name} says yip"`', code: 'class Puppy(Dog):\n    def speak(self):\n        return f"{self.name} says yip"', check: 'assert Puppy("Bo").speak() == "Bo says yip"', data: { Puppy: 'class Puppy(Dog)' }, tip: 'Puppy inherits __init__ from Dog, so Puppy("Bo") still sets self.name.' },
-      { task: 'Create `bo` from `Puppy("Bo")`, then set `is_dog` to `isinstance(bo, Dog)`', code: 'bo = Puppy("Bo")\nis_dog = isinstance(bo, Dog)', check: 'assert is_dog is True', data: { bo: 'Puppy(name="Bo")', is_dog: 'True' }, tip: 'An object of a subclass also counts as an instance of its parent class.' },
+    { concept: 'Encapsulation and @property', reps: [
+      { task: 'Define `Temperature`: `__init__(self, celsius)` stores `self._celsius`, and a `@property` named `fahrenheit` returns `self._celsius * 9 / 5 + 32`', code: 'class Temperature:\n    def __init__(self, celsius):\n        self._celsius = celsius\n    @property\n    def fahrenheit(self):\n        return self._celsius * 9 / 5 + 32', check: 'assert Temperature(100).fahrenheit == 212.0', data: { Temperature: 'class Temperature' }, tip: 'A leading underscore (_celsius) means "internal: use the class methods instead".' },
+      { task: 'Set `f` to the `fahrenheit` of `Temperature(25)` (no parentheses after `fahrenheit`)', code: 'f = Temperature(25).fahrenheit', check: 'assert f == 77.0', data: { f: '77.0' }, tip: '@property lets a method be read like an attribute, so callers never see the formula.' },
     ] },
-    { concept: 'Scripts and modules', reps: [
-      { task: 'Import `math` and set `root` to `math.sqrt(16)`', code: 'import math\nroot = math.sqrt(16)', check: 'assert root == 4.0', data: { root: '4.0' }, tip: 'Imports go at the top of a file; from math import sqrt brings in one name.' },
-      { task: 'Import `json` and use `json.loads` to turn the text `\'{"id": 7}\'` into `record`', code: 'import json\nrecord = json.loads(\'{"id": 7}\')', check: 'assert record == {"id": 7}', data: { record: '{"id": 7}' }, tip: 'json.loads reads JSON text into Python; json.dumps turns Python back into text.' },
-      { task: 'Define `main()` that prints "Done", then call it under `if __name__ == "__main__":`', code: 'def main():\n    print("Done")\nif __name__ == "__main__":\n    main()', check: 'assert "Done" in _stdout', data: { main: 'def main()' }, tip: 'The __name__ check runs main() only when the file is run directly, not when it is imported.' },
+    { concept: 'Class attributes', reps: [
+      { task: 'Define `Car` with a class attribute `wheels = 4` and an `__init__(self, make)` that stores `self.make`', code: 'class Car:\n    wheels = 4\n    def __init__(self, make):\n        self.make = make', check: 'assert Car.wheels == 4 and Car("Ford").wheels == 4 and Car("Ford").make == "Ford"', data: { Car: 'class Car' }, tip: 'A class attribute is shared by every object; one set in __init__ belongs to one object.' },
+    ] },
+    { concept: 'Readable objects', reps: [
+      { task: 'Define `Point` with `__init__(self, x, y)` and a `__repr__` that returns `f"Point({self.x}, {self.y})"`', code: 'class Point:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n    def __repr__(self):\n        return f"Point({self.x}, {self.y})"', check: 'assert repr(Point(1, 2)) == "Point(1, 2)"', data: { Point: 'class Point' }, tip: '__repr__ is what you see when you print or debug an object; without it you get <Point object at 0x...>.' },
+      { task: 'Import `dataclass` from `dataclasses` and use `@dataclass` to define `Item` with fields `name: str` and `price: float`', code: 'from dataclasses import dataclass\n@dataclass\nclass Item:\n    name: str\n    price: float', check: 'assert Item("pen", 1.5) == Item("pen", 1.5) and repr(Item("pen", 1.5)).startswith("Item(name=")', data: { Item: 'class Item' }, tip: '@dataclass writes __init__, __repr__ and __eq__ for you; use it for classes that mostly hold data.' },
+    ] },
+    { concept: 'Inheritance and overriding', reps: [
+      { task: 'Define `Animal` with `__init__(self, name)` storing `self.name`, and `speak(self)` returning "..."', code: 'class Animal:\n    def __init__(self, name):\n        self.name = name\n    def speak(self):\n        return "..."', check: 'assert Animal("Cat").speak() == "..."', data: { Animal: 'class Animal' }, tip: 'A parent class holds what every child shares, so it is written once.' },
+      { task: 'Define `Dog(Animal)` whose `speak(self)` returns `f"{self.name} says woof"`', code: 'class Dog(Animal):\n    def speak(self):\n        return f"{self.name} says woof"', check: 'assert Dog("Rex").speak() == "Rex says woof" and Dog("Rex").name == "Rex"', data: { Dog: 'class Dog(Animal)' }, tip: 'Dog inherits __init__ from Animal and overrides speak with its own version.' },
+    ] },
+    { concept: 'super()', reps: [
+      { task: 'Define `Puppy(Dog)` whose `__init__(self, name, age)` calls `super().__init__(name)`, then stores `self.age`', code: 'class Puppy(Dog):\n    def __init__(self, name, age):\n        super().__init__(name)\n        self.age = age', check: 'assert Puppy("Bo", 1).name == "Bo" and Puppy("Bo", 1).age == 1 and Puppy("Bo", 1).speak() == "Bo says woof"', data: { Puppy: 'class Puppy(Dog)' }, tip: 'super().__init__ runs the parent setup first, so the child only adds what is new.' },
+    ] },
+    { concept: 'Polymorphism', reps: [
+      { task: 'Set `sounds` to `a.speak()` for each `a` in `[Animal("Cat"), Dog("Rex")]`', code: 'sounds = [a.speak() for a in [Animal("Cat"), Dog("Rex")]]', check: 'assert sounds == ["...", "Rex says woof"]', data: { sounds: '["...", "Rex says woof"]' }, tip: 'Same call, different behavior: each object answers speak() with its own class version.' },
+    ] },
+    { concept: 'Class methods', reps: [
+      { task: 'Define `User` with `__init__(self, name)` and a `@classmethod` `from_email(cls, email)` that returns `cls(email.split("@")[0])`', code: 'class User:\n    def __init__(self, name):\n        self.name = name\n    @classmethod\n    def from_email(cls, email):\n        return cls(email.split("@")[0])', check: 'assert User.from_email("ada@example.com").name == "ada"', data: { User: 'class User' }, tip: 'A @classmethod gets the class (cls) instead of an object, which makes it a good second constructor.' },
+    ] },
+    { concept: 'Abstract classes', reps: [
+      { task: 'Import `ABC` and `abstractmethod` from `abc`, then define `Shape(ABC)` with an `@abstractmethod` `area(self)` that does `pass`', code: 'from abc import ABC, abstractmethod\nclass Shape(ABC):\n    @abstractmethod\n    def area(self):\n        pass', check: 'try:\n    Shape()\n    raise AssertionError("an abstract class should not be created directly")\nexcept TypeError:\n    pass', data: { Shape: 'class Shape(ABC)' }, tip: 'An abstract class is a contract: it cannot be created until a child fills in every abstract method.' },
+      { task: 'Define `Square(Shape)` with `__init__(self, side)` storing `self.side`, and `area(self)` returning `self.side * self.side`', code: 'class Square(Shape):\n    def __init__(self, side):\n        self.side = side\n    def area(self):\n        return self.side * self.side', check: 'assert Square(3).area() == 9 and isinstance(Square(3), Shape)', data: { Square: 'class Square(Shape)' }, tip: 'Once area is filled in, Square can be created, and it still counts as a Shape.' },
+    ] },
+    { concept: 'Composition', reps: [
+      { task: 'Define `Owner` whose `__init__(self, name, pet)` stores both, then set `me` to `Owner("Ada", Dog("Rex"))`', code: 'class Owner:\n    def __init__(self, name, pet):\n        self.name = name\n        self.pet = pet\nme = Owner("Ada", Dog("Rex"))', check: 'assert me.pet.speak() == "Rex says woof"', data: { Owner: 'class Owner', me: 'Owner(name="Ada", pet=Dog(name="Rex"))' }, tip: 'Composition means an object holds other objects (an Owner has a Dog); prefer it over deep inheritance.' },
     ] },
   ] },
 ]

@@ -15,8 +15,16 @@ function bubbleCheck(name, value) {
   if (type === 'function') return `assert callable(${name}) and ${name}.__name__ == "${name}"`
   if (type === 'class') return `assert isinstance(${name}, type) and ${name}.__name__ == "${name}"`
   if (type === 'object') {
-    const [, className, fields] = value.match(/^(\w+)\((.*)\)$/)
-    return `assert type(${name}).__name__ == "${className}" and vars(${name}) == dict(${fields})`
+    // Compare (class name, attributes) trees, so nested objects like Owner(pet=Dog(...)) check too.
+    const classNames = [...new Set(value.match(/[A-Z]\w*(?=\()/g))]
+    const builders = classNames.map(className => `"${className}": lambda **fields: ("${className}", fields)`).join(', ')
+    return [
+      'def _shape(value):',
+      '    if isinstance(value, list): return [_shape(item) for item in value]',
+      '    if hasattr(value, "__dict__") and not isinstance(value, type): return (type(value).__name__, {key: _shape(item) for key, item in vars(value).items()})',
+      '    return value',
+      `assert _shape(${name}) == eval(${JSON.stringify(value)}, {${builders}})`,
+    ].join('\n')
   }
   return `assert ${name} == ${value} and type(${name}) is type(${value})`
 }

@@ -56,9 +56,10 @@ The header's **Rapid fire** button opens `RapidFireMode.jsx` as a large focus
 window over the dimmed site (Esc or Exit closes it). It runs timed reps from
 `content/rapidFire.js`: 60 reps across 29 concepts (one to three reps each, so no
 skill repeats more than it needs to), grouped into four levels: storing data,
-using data, logic and functions, then functions, classes and scripts (parameters,
-*args/**kwargs, classes, methods, inheritance, imports and a main guard), plus a
-60-rep full run. Every rep is added to one growing program and checked
+using data, logic and functions, then object-oriented Python (classes and
+`__init__`, methods, `@property`, class attributes, `__repr__` and `@dataclass`,
+inheritance, `super()`, polymorphism, `@classmethod`, abstract classes and
+composition), plus a 60-rep full run. Every rep is added to one growing program and checked
 through the same worker runner; later levels start from the earlier levels'
 program. Data bubbles show each variable's value from authored `data` fields,
 which `tests/verify-rapid-fire.mjs` checks against real Python by running every
