@@ -54,11 +54,15 @@ and manifest; it is not a separate deployed product.
 
 The header's **Rapid fire** button opens `RapidFireMode.jsx` as a large focus
 window over the dimmed site (Esc or Exit closes it). It runs timed reps from
-`content/rapidFire.js`: 20 concepts, three reps each, grouped into three levels
-plus a 60-rep full run. Every rep is added to one growing program and checked
+`content/rapidFire.js`: 60 reps across 29 concepts (one to three reps each, so no
+skill repeats more than it needs to), grouped into four levels: storing data,
+using data, logic and functions, then functions, classes and scripts (parameters,
+*args/**kwargs, classes, methods, inheritance, imports and a main guard), plus a
+60-rep full run. Every rep is added to one growing program and checked
 through the same worker runner; later levels start from the earlier levels'
 program. Data bubbles show each variable's value from authored `data` fields,
-which content checks verify against real Python; each rep also shows a one-line
+which `tests/verify-rapid-fire.mjs` checks against real Python by running every
+rep through `runner.py`; each rep also shows a one-line
 Python tip about the syntax it practices. A correct rep pulses a green border around
 the whole window for a quarter second before the next rep appears; a wrong one shows a red
 border and a short shake (a color fade only under reduced motion). Questions mark code with backticks, which render as code chips
