@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Box, Button, IconButton, LinearProgress, Stack, ToggleButton, ToggleButtonGroup, Tooltip, Typography, useMediaQuery } from '@mui/material'
+import { Box, Button, IconButton, LinearProgress, ListItemIcon, ListItemText, Menu, MenuItem, Stack, ToggleButton, ToggleButtonGroup, Tooltip, Typography, useMediaQuery } from '@mui/material'
+import CheckIcon from '@mui/icons-material/Check'
 import CloseIcon from '@mui/icons-material/Close'
 import LightbulbOutlinedIcon from '@mui/icons-material/LightbulbOutlined'
 import PauseIcon from '@mui/icons-material/Pause'
 import PlayArrowIcon from '@mui/icons-material/PlayArrow'
-import VisibilityIcon from '@mui/icons-material/Visibility'
-import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
-import VerticalAlignBottomIcon from '@mui/icons-material/VerticalAlignBottom'
+import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined'
 import { insertNewlineAndIndent } from '@codemirror/commands'
 
 import CodeSurface from './CodeSurface.jsx'
@@ -33,6 +32,11 @@ const FRESH_HIGHLIGHT_MS = 900
 const PASS_PULSE_MS = 260
 const PULSE_COLORS = { light: { correct: '#16a34a', error: '#dc2626' }, dark: { correct: '#4ade80', error: '#f87171' } }
 const IDLE_CLOCK = { startedAt: null, finishedAt: null, pausedAt: null, pausedMs: 0 }
+// Holding Ctrl+Space at least this long is a glance: the example blurs again on release. A quicker press toggles it.
+const PEEK_HOLD_MS = 300
+
+const isPeekShortcut = event => event.key === ' ' && event.ctrlKey && !event.metaKey && !event.altKey
+const peekLabel = count => `${count} ${count === 1 ? 'peek' : 'peeks'}`
 
 function loadStore() {
   try { return JSON.parse(localStorage.getItem(RAPID_FIRE_STORAGE_KEY) || '{}') } catch { return {} }
@@ -93,6 +97,14 @@ export default function RapidFireMode({ onExit }) {
   const [attempt, setAttempt] = useState(0)
   const [runs, setRuns] = useState(() => loadStore().runs ?? [])
   const [clockHidden, setClockHidden] = useState(() => Boolean(loadStore().hideClock))
+  // The example is blurred on every rep. It shows only while shownRepKey matches the current rep,
+  // so a new rep never flashes the previous answer before blurring it.
+  const [alwaysShowExample, setAlwaysShowExample] = useState(() => Boolean(loadStore().alwaysShowExample))
+  const [shownRepKey, setShownRepKey] = useState(null)
+  const [peeks, setPeeks] = useState(0)
+  const [settingsAnchor, setSettingsAnchor] = useState(null)
+  const lastPeekedRepKey = useRef(null)
+  const peekPressStartedAt = useRef(null)
   // Each submit gets a token; switching level bumps it so a run still in flight can't apply its result.
   const submitToken = useRef(0)
   const runInFlight = useRef(false)
@@ -101,6 +113,8 @@ export default function RapidFireMode({ onExit }) {
   const submitRef = useRef(null)
   const editorRef = useRef(null)
   const phone = useMediaQuery(PHONE_LAYOUT_QUERY)
+  // Narrow phones get the compact header: smaller clock, Exit as an icon.
+  const narrow = useMediaQuery(theme => theme.breakpoints.down('sm'))
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const advanceTimer = useRef(null)
   const flashTimer = useRef(null)
@@ -112,6 +126,8 @@ export default function RapidFireMode({ onExit }) {
   const bestMs = bestOf(runs, levelId)
   const levelIndex = RAPID_FIRE_LEVELS.indexOf(level)
   const nextLevel = level.id !== FULL_RUN_ID ? RAPID_FIRE_LEVELS[levelIndex + 1] : null
+  const repKey = `${attempt}-${stepIndex}`
+  const exampleShown = alwaysShowExample || shownRepKey === repKey
 
   const startLevel = useCallback(nextLevelId => {
     const chosen = findLevel(nextLevelId)
@@ -127,6 +143,7 @@ export default function RapidFireMode({ onExit }) {
     setFreshNames([])
     setClock(IDLE_CLOCK)
     setMisses(0)
+    setPeeks(0)
     setFeedback(null)
     setPulse(current => ({ kind: null, count: current.count }))
     setAttempt(value => value + 1)
@@ -163,7 +180,7 @@ export default function RapidFireMode({ onExit }) {
         const endedAt = Date.now()
         // Read the clock through the ref: a pause during this run must still count.
         const finalClock = { ...resumedClock(clockRef.current, endedAt), finishedAt: endedAt }
-        const finishedRun = { level: levelId, ms: elapsedMs(finalClock), misses, finishedAt: new Date(endedAt).toISOString() }
+        const finishedRun = { level: levelId, ms: elapsedMs(finalClock), misses, peeks, finishedAt: new Date(endedAt).toISOString() }
         const updatedRuns = [...runs, finishedRun].slice(-SAVED_RUN_LIMIT)
         setClock(finalClock)
         setRuns(updatedRuns)
@@ -180,7 +197,7 @@ export default function RapidFireMode({ onExit }) {
       setMisses(count => count + 1)
       setFeedback({ kind: 'error', message: readableFailure(outcome?.message, step, lineCount(acceptedCode)) })
     }
-  }, [acceptedCode, finished, levelId, misses, run, runs, status, step, stepIndex, steps.length])
+  }, [acceptedCode, finished, levelId, misses, peeks, run, runs, status, step, stepIndex, steps.length])
 
   useEffect(() => { clockRef.current = clock }, [clock])
   // The editor remounts per rep; refocus it after a pass so a phone keyboard stays open between reps.
@@ -197,7 +214,8 @@ export default function RapidFireMode({ onExit }) {
   useEffect(() => {
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    const onKeyDown = event => { if (event.key === 'Escape') onExit() }
+    // Esc inside the settings menu only closes the menu.
+    const onKeyDown = event => { if (event.key === 'Escape' && !event.target.closest?.('[role="menu"]')) onExit() }
     window.addEventListener('keydown', onKeyDown, true)
     return () => {
       document.body.style.overflow = previousOverflow
@@ -215,6 +233,54 @@ export default function RapidFireMode({ onExit }) {
       return !hidden
     })
   }
+
+  function toggleAlwaysShowExample() {
+    setAlwaysShowExample(always => {
+      saveStore({ alwaysShowExample: !always })
+      return !always
+    })
+  }
+
+  // A peek counts once per rep, however many times the example is unblurred during it.
+  const showExample = useCallback(() => {
+    if (lastPeekedRepKey.current !== repKey) {
+      lastPeekedRepKey.current = repKey
+      setPeeks(count => count + 1)
+    }
+    setShownRepKey(repKey)
+  }, [repKey])
+  const hideExample = useCallback(() => setShownRepKey(null), [])
+  const toggleExample = useCallback(() => (exampleShown ? hideExample() : showExample()), [exampleShown, hideExample, showExample])
+
+  // Ctrl+Space: a quick press toggles the example, a held press shows it until the keys are released.
+  // Listening on the window in the capture phase keeps the editor from also handling the keys.
+  useEffect(() => {
+    if (finished || alwaysShowExample) return undefined
+    const onKeyDown = event => {
+      if (!isPeekShortcut(event)) return
+      event.preventDefault()
+      event.stopPropagation()
+      if (event.repeat) return
+      if (exampleShown) {
+        hideExample()
+        peekPressStartedAt.current = null
+      } else {
+        showExample()
+        peekPressStartedAt.current = Date.now()
+      }
+    }
+    const onKeyUp = event => {
+      if (peekPressStartedAt.current === null || (event.key !== ' ' && event.key !== 'Control')) return
+      if (Date.now() - peekPressStartedAt.current >= PEEK_HOLD_MS) hideExample()
+      peekPressStartedAt.current = null
+    }
+    window.addEventListener('keydown', onKeyDown, true)
+    window.addEventListener('keyup', onKeyUp, true)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown, true)
+      window.removeEventListener('keyup', onKeyUp, true)
+    }
+  }, [alwaysShowExample, exampleShown, finished, hideExample, showExample])
 
   // Multi-line reps: Enter keeps writing until the rep has as many lines as the example, then submits.
   const exampleLines = lineCount(step?.code ?? '')
@@ -247,7 +313,7 @@ export default function RapidFireMode({ onExit }) {
           {feedback?.kind === 'error' ? feedback.message : ''}
         </Typography>
         {status === 'unavailable' && <Button size="small" onClick={restart}>Restart Python</Button>}
-        <Typography sx={{ ml: 'auto', fontSize: 12, color: 'text.secondary', flexShrink: 0 }}>{status === 'loading' ? 'Starting Python...' : inDrawer ? 'Enter adds lines, then submits' : 'Enter to submit · Shift+Enter new line'}</Typography>
+        <Typography sx={{ ml: 'auto', fontSize: 12, color: 'text.secondary', flexShrink: 0 }}>{status === 'loading' ? 'Starting Python...' : inDrawer ? 'Enter adds lines, then submits' : 'Enter to submit · Shift+Enter new line · Ctrl+Space peek'}</Typography>
         {inDrawer && <Button variant="contained" onClick={() => submitRef.current?.(editorRef.current?.getValue() ?? '')}>Submit</Button>}
       </Stack>
     </>
@@ -289,40 +355,59 @@ export default function RapidFireMode({ onExit }) {
         },
       }
     }}>
-      <Stack direction="row" sx={{ alignItems: 'center', flexWrap: 'wrap', gap: { xs: 1, md: 2 }, px: { xs: 2, md: 3 }, py: 1.5, bgcolor: 'background.paper', borderBottom: '1px solid', borderColor: 'divider' }}>
-        <Box sx={{ minWidth: 0 }}>
-          <Typography sx={{ fontSize: 10, letterSpacing: '0.13em', textTransform: 'uppercase', fontWeight: 700, color: 'primary.main' }}>Rapid fire</Typography>
-          <Typography sx={{ fontSize: 14, color: 'text.secondary' }}>{finished ? 'Done' : `${stepIndex + 1} / ${steps.length}`}</Typography>
+      {/* Phones (xs): two tight rows, title and controls on top, levels below. Wider screens: one row. */}
+      <Stack direction="row" sx={{ alignItems: 'center', flexWrap: 'wrap', columnGap: { xs: 0.5, sm: 1, md: 2 }, rowGap: 1, px: { xs: 1.5, md: 3 }, py: { xs: 1, sm: 1.5 }, bgcolor: 'background.paper', borderBottom: '1px solid', borderColor: 'divider' }}>
+        <Box sx={{ minWidth: 0, display: { xs: 'flex', sm: 'block' }, alignItems: 'baseline', gap: 0.75 }}>
+          <Typography sx={{ fontSize: 10, letterSpacing: '0.13em', textTransform: 'uppercase', fontWeight: 700, color: 'primary.main', whiteSpace: 'nowrap' }}>Rapid fire</Typography>
+          <Typography sx={{ fontSize: { xs: 13, sm: 14 }, color: 'text.secondary', whiteSpace: 'nowrap' }}>{finished ? 'Done' : `${stepIndex + 1} / ${steps.length}`}</Typography>
         </Box>
-        {/* On phones the levels drop below the controls as one even row of four. */}
+        {/* On phones the levels drop below the controls as one even row; numbers only, to stay one line tall. */}
         <ToggleButtonGroup exclusive size="small" value={levelId} onChange={(_, chosen) => chosen && startLevel(chosen)} aria-label="Choose a level" sx={{ order: { xs: 3, sm: 0 }, width: { xs: '100%', sm: 'auto' } }}>
           {RAPID_FIRE_LEVELS.map(choice => {
             const best = bestOf(runs, choice.id)
-            return <ToggleButton key={choice.id} value={choice.id} sx={{ flex: { xs: 1, sm: 'none' }, textTransform: 'none', lineHeight: 1.2, py: 0.5, px: { xs: 0.5, sm: 1.25 }, display: 'block', textAlign: { xs: 'center', sm: 'left' } }}>
-              <Box sx={{ fontSize: 13, fontWeight: 650 }}>{choice.id === FULL_RUN_ID ? 'Full run' : `Level ${choice.id}`}</Box>
+            const name = choice.id === FULL_RUN_ID ? 'Full run' : `Level ${choice.id}`
+            return <ToggleButton key={choice.id} value={choice.id} aria-label={name} sx={{ flex: { xs: 1, sm: 'none' }, textTransform: 'none', lineHeight: 1.2, py: { xs: 0.5, sm: 0.5 }, px: { xs: 0.5, sm: 1.25 }, display: 'block', textAlign: { xs: 'center', sm: 'left' } }}>
+              <Box sx={{ fontSize: 13, fontWeight: 650, whiteSpace: 'nowrap' }}>
+                <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>{name}</Box>
+                <Box component="span" sx={{ display: { xs: 'inline', sm: 'none' } }}>{choice.id === FULL_RUN_ID ? 'Full run' : choice.id}</Box>
+              </Box>
               <Box sx={{ fontSize: 11, color: 'text.secondary', display: { xs: 'none', sm: 'block' } }}>{choice.id === FULL_RUN_ID ? `${choice.steps.length} reps` : choice.title}{best !== null && ` · ${formatDuration(best)}`}</Box>
             </ToggleButton>
           })}
         </ToggleButtonGroup>
-        <Stack direction="row" sx={{ ml: 'auto', alignItems: 'center', gap: 0.5 }}>
+        <Stack direction="row" sx={{ ml: 'auto', alignItems: 'center', gap: { xs: 0, sm: 0.5 } }}>
           {/* Hidden with visibility, not removed, so the header keeps its size when the clock is toggled. */}
           <Box aria-hidden={clockHidden} sx={{ textAlign: 'right', mr: 0.5, visibility: clockHidden ? 'hidden' : 'visible' }}>
-            <RapidFireTimer clock={clock} />
-            <Typography sx={{ fontSize: 11, color: 'text.secondary' }}>{paused ? 'Paused' : `Best ${bestMs === null ? '--' : formatDuration(bestMs)}`}</Typography>
+            <RapidFireTimer clock={clock} compact={narrow} />
+            <Typography sx={{ fontSize: 11, color: 'text.secondary', display: { xs: 'none', sm: 'block' } }}>{paused ? 'Paused' : `Best ${bestMs === null ? '--' : formatDuration(bestMs)}`}</Typography>
           </Box>
           <Tooltip title={paused ? 'Resume clock' : 'Pause clock'}>
             <span><IconButton aria-label={paused ? 'Resume clock' : 'Pause clock'} onClick={togglePause} disabled={!clock.startedAt || finished} size="small">{paused ? <PlayArrowIcon /> : <PauseIcon />}</IconButton></span>
           </Tooltip>
-          <Tooltip title={clockHidden ? 'Show clock' : 'Hide clock'}>
-            <IconButton aria-label={clockHidden ? 'Show clock' : 'Hide clock'} onClick={toggleClockHidden} size="small">{clockHidden ? <VisibilityIcon /> : <VisibilityOffIcon />}</IconButton>
+          <Tooltip title="Settings">
+            <IconButton aria-label="Rapid fire settings" aria-haspopup="menu" aria-expanded={Boolean(settingsAnchor)} onClick={event => setSettingsAnchor(event.currentTarget)} size="small"><SettingsOutlinedIcon /></IconButton>
           </Tooltip>
-          {/* The drawer's reset lives up here, outside the drawer, like the practice pages' header control. */}
-          {phone && !finished && <Tooltip title="Reset code panel">
-            <IconButton aria-label="Reset code panel" onClick={() => resetDrawer(RAPID_FIRE_DRAWER_KEY)} size="small"><VerticalAlignBottomIcon /></IconButton>
-          </Tooltip>}
-          <Button onClick={onExit} variant="outlined" color="inherit" startIcon={<CloseIcon />} sx={{ flexShrink: 0, ml: 0.5 }}>Exit</Button>
+          {narrow
+            ? <Tooltip title="Exit"><IconButton aria-label="Exit rapid fire" onClick={onExit} size="small"><CloseIcon /></IconButton></Tooltip>
+            : <Button onClick={onExit} variant="outlined" color="inherit" startIcon={<CloseIcon />} sx={{ flexShrink: 0, ml: 0.5 }}>Exit</Button>}
         </Stack>
       </Stack>
+      {/* Above the Rapid Fire window (zIndex 1400) so the menu is never hidden behind it. */}
+      <Menu anchorEl={settingsAnchor} open={Boolean(settingsAnchor)} onClose={() => setSettingsAnchor(null)} sx={{ zIndex: 1500 }}>
+        <MenuItem onClick={toggleAlwaysShowExample}>
+          <ListItemIcon>{alwaysShowExample && <CheckIcon fontSize="small" />}</ListItemIcon>
+          <ListItemText>Always show example</ListItemText>
+        </MenuItem>
+        <MenuItem onClick={toggleClockHidden}>
+          <ListItemIcon>{clockHidden && <CheckIcon fontSize="small" />}</ListItemIcon>
+          <ListItemText>Hide clock</ListItemText>
+        </MenuItem>
+        {/* The drawer's reset lives here, outside the drawer, like the practice pages' header control. */}
+        {phone && !finished && <MenuItem onClick={() => { resetDrawer(RAPID_FIRE_DRAWER_KEY); setSettingsAnchor(null) }}>
+          <ListItemIcon />
+          <ListItemText>Reset code panel</ListItemText>
+        </MenuItem>}
+      </Menu>
       <LinearProgress aria-label="Rapid fire progress" variant="determinate" value={(finished ? steps.length : stepIndex) / steps.length * 100} sx={{ height: 4, flexShrink: 0 }} />
 
       <Box sx={{ flex: 1, overflowY: 'auto', px: { xs: 2, md: 4 }, py: { xs: 2, md: 3 }, display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -330,13 +415,13 @@ export default function RapidFireMode({ onExit }) {
           <Box>
             <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>{level.id === FULL_RUN_ID ? 'Full run' : `Level ${level.id} · ${level.title}`} · {isNewBest ? 'New best time' : 'Your time'}</Typography>
             <Typography sx={{ fontFamily: mono, fontSize: 44, fontWeight: 750, color: isNewBest ? 'primary.main' : 'text.primary' }}>{formatDuration(finishedMs)}</Typography>
-            <Typography sx={{ color: 'text.secondary' }}>{misses} wrong {misses === 1 ? 'try' : 'tries'} · best {formatDuration(bestMs)}</Typography>
+            <Typography sx={{ color: 'text.secondary' }}>{misses} wrong {misses === 1 ? 'try' : 'tries'} · {peekLabel(peeks)} · best {formatDuration(bestMs)}</Typography>
           </Box>
           <Box>
             <Typography sx={sectionLabel}>Last runs on this level</Typography>
             {levelRuns.slice(-10).reverse().map(saved => <Stack key={saved.finishedAt} direction="row" sx={{ gap: 2, py: 0.5, borderBottom: '1px solid', borderColor: 'divider' }}>
               <Typography sx={{ fontFamily: mono, fontSize: 13, minWidth: 70 }}>{formatDuration(saved.ms)}</Typography>
-              <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>{saved.misses} wrong</Typography>
+              <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>{saved.misses} wrong{saved.peeks !== undefined && ` · ${peekLabel(saved.peeks)}`}</Typography>
               <Typography sx={{ fontSize: 13, color: 'text.secondary', ml: 'auto' }}>{new Date(saved.finishedAt).toLocaleDateString()}</Typography>
             </Stack>)}
           </Box>
@@ -360,8 +445,25 @@ export default function RapidFireMode({ onExit }) {
             </Box>}
           </Box>
           <Box>
-            <Typography sx={sectionLabel}>Type this</Typography>
-            <Box component="pre" aria-label="Example to type" sx={{ ...panel, m: 0, px: `${EXAMPLE_PADDING_X}px`, py: 1.5, fontFamily: mono, fontSize: 16, lineHeight: `${EDITOR_LINE_HEIGHT}px`, color: 'text.secondary', overflowX: 'auto', whiteSpace: 'pre' }}>{step.code}</Box>
+            <Stack direction="row" sx={{ alignItems: 'baseline', gap: 1, mb: 0.75 }}>
+              <Typography sx={{ ...sectionLabel, mb: 0 }}>Type this</Typography>
+              {!alwaysShowExample && <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
+                {exampleShown ? `${phone ? 'Tap' : 'Click'} to blur` : phone ? 'Tap to unblur' : 'Click or Ctrl+Space to unblur'}
+              </Typography>}
+            </Stack>
+            {/* Blurred until the learner peeks. Pressing it keeps focus in the editor, so a phone keyboard stays open. */}
+            <Box component="pre" role={alwaysShowExample ? undefined : 'button'} tabIndex={alwaysShowExample ? undefined : 0}
+              aria-label={exampleShown ? `Example to type: ${step.code}` : 'Example to type, blurred. Press to show it.'}
+              onMouseDown={event => event.preventDefault()}
+              onClick={alwaysShowExample ? undefined : toggleExample}
+              onKeyDown={event => { if (!alwaysShowExample && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); toggleExample() } }}
+              sx={{
+                ...panel, m: 0, px: `${EXAMPLE_PADDING_X}px`, py: 1.5, fontFamily: mono, fontSize: 16, lineHeight: `${EDITOR_LINE_HEIGHT}px`, color: 'text.secondary', overflowX: 'auto', whiteSpace: 'pre',
+                cursor: alwaysShowExample ? 'text' : 'pointer', userSelect: exampleShown ? 'text' : 'none',
+              }}>
+              {/* Only the text blurs, so the box keeps its crisp border. */}
+              <Box component="span" sx={{ display: 'inline-block', filter: exampleShown ? 'none' : 'blur(7px)', transition: 'filter 0.15s' }}>{step.code}</Box>
+            </Box>
           </Box>
           {!phone && renderTypingArea(false)}
         </>}
