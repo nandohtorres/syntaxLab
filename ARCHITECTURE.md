@@ -54,20 +54,30 @@ and manifest; it is not a separate deployed product.
 
 The header's **Rapid fire** button opens `RapidFireMode.jsx` as a large focus
 window over the dimmed site (Esc or Exit closes it). It runs timed reps from
-`content/rapidFire.js`: 20 concepts, three reps each, grouped into three levels
-plus a 60-rep full run. Every rep is added to one growing program and checked
+`content/rapidFire.js`: 60 reps across 29 concepts (one to three reps each, so no
+skill repeats more than it needs to), grouped into four levels: storing data,
+using data, logic and functions, then object-oriented Python (classes and
+`__init__`, methods, `@property`, class attributes, `__repr__` and `@dataclass`,
+inheritance, `super()`, polymorphism, `@classmethod`, abstract classes and
+composition), plus a 60-rep full run. Every rep is added to one growing program and checked
 through the same worker runner; later levels start from the earlier levels'
 program. Data bubbles show each variable's value from authored `data` fields,
-which content checks verify against real Python; each rep also shows a one-line
+which `tests/verify-rapid-fire.mjs` checks against real Python by running every
+rep through `runner.py`; each rep also shows a one-line
 Python tip about the syntax it practices. A correct rep pulses a green border around
 the whole window for a quarter second before the next rep appears; a wrong one shows a red
 border and a short shake (a color fade only under reduced motion). Questions mark code with backticks, which render as code chips
 (`RapidFireTask.jsx`), so variable names never read as English words. Data
-bubbles sit in one column per value type, newest first (`RapidFireDataBank.jsx`). The clock can be paused or
-hidden. Finished times per level stay in this browser under `synlab_rapid_fire_v1`.
-On phones the typing area moves into the same code drawer the practice pages use
-(below), with symbol keys and a visible Submit button; its **Reset code panel** control sits
-in the Rapid Fire header.
+bubbles sit in one column per value type, newest first (`RapidFireDataBank.jsx`). The
+**Type this** example is blurred on every rep: a click or tap, or Ctrl+Space, unblurs it
+(a quick Ctrl+Space toggles it, holding it shows the example only while held), and it blurs
+again on the next rep. Each rep the learner peeks on counts once; the peek count shows on the
+results screen and in saved runs. The header's settings (gear) menu holds **Always show
+example**, **Hide clock** and, on phones, **Reset code panel**; the clock can also be paused.
+Finished times and settings stay in this browser under `synlab_rapid_fire_v1`.
+On narrow phones the header is two tight rows (title, clock, pause, settings and an X to exit,
+then the level numbers). On phones the typing area moves into the same code drawer the practice
+pages use (below), with symbol keys and a visible Submit button.
 
 ## Practice feedback and pass flow
 
@@ -155,7 +165,7 @@ Under 900px wide (`PHONE_LAYOUT_QUERY`), `StudyWorkspace` renders
     Tapping the handle folds or reopens it.
   - **Lock** freezes the height and stays on the drawer.
   - **Reset code panel** (in the page header next to **Questions**, and in the Rapid
-    Fire header) restores the default height and unlocks it. It is outside the drawer
+    Fire settings menu) restores the default height and unlocks it. It is outside the drawer
     so it never sits beside the editor's own Reset code button.
   - A one-line task summary is pinned at the top of the drawer; tap it to read the
     whole task without folding the drawer.

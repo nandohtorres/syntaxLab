@@ -12,17 +12,21 @@ const GROUPS = [
   { label: 'Lists', types: ['list'] },
   { label: 'Dicts', types: ['dict'] },
   { label: 'Functions', types: ['function'] },
+  { label: 'Classes and objects', types: ['class', 'object'] },
 ]
 
+// Functions and classes show their own definition line, so the name isn't repeated.
+const SELF_NAMED_TYPES = ['function', 'class']
+
 function DataBubble({ name, value, fresh }) {
-  const isFunction = valueType(value) === 'function'
+  const showsDefinition = SELF_NAMED_TYPES.includes(valueType(value))
   return <Box component="li" sx={theme => ({
     display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 0.75, px: 1.5, py: 0.5, borderRadius: 2.5, fontFamily: mono, fontSize: 14,
     overflowWrap: 'anywhere', border: '1px solid', borderColor: fresh ? 'primary.main' : 'transparent',
     bgcolor: alpha(theme.palette.primary.main, fresh ? 0.28 : theme.palette.mode === 'dark' ? 0.16 : 0.11),
     transition: 'background-color 0.6s, border-color 0.6s',
   })}>
-    {isFunction ? <Box component="span" sx={{ fontWeight: 700 }}>{value}</Box> : <>
+    {showsDefinition ? <Box component="span" sx={{ fontWeight: 700 }}>{value}</Box> : <>
       <Box component="span" sx={{ fontWeight: 700 }}>{name}</Box>
       <Box component="span" sx={{ color: 'primary.main', fontWeight: 700 }}>=</Box>
       <Box component="span">{value}</Box>
