@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Box, Button, IconButton, LinearProgress, ListItemIcon, ListItemText, Menu, MenuItem, Stack, ToggleButton, ToggleButtonGroup, Tooltip, Typography, useMediaQuery } from '@mui/material'
 import CheckIcon from '@mui/icons-material/Check'
 import CloseIcon from '@mui/icons-material/Close'
+import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import LightbulbOutlinedIcon from '@mui/icons-material/LightbulbOutlined'
 import PauseIcon from '@mui/icons-material/Pause'
 import PlayArrowIcon from '@mui/icons-material/PlayArrow'
@@ -34,6 +35,7 @@ const PULSE_COLORS = { light: { correct: '#16a34a', error: '#dc2626' }, dark: { 
 const IDLE_CLOCK = { startedAt: null, finishedAt: null, pausedAt: null, pausedMs: 0 }
 // Holding Ctrl+Space at least this long is a glance: the example blurs again on release. A quicker press toggles it.
 const PEEK_HOLD_MS = 300
+const COPY_LABEL_MS = 1600
 
 const isPeekShortcut = event => event.key === ' ' && event.ctrlKey && !event.metaKey && !event.altKey
 const peekLabel = count => `${count} ${count === 1 ? 'peek' : 'peeks'}`
@@ -103,6 +105,7 @@ export default function RapidFireMode({ onExit }) {
   const [shownRepKey, setShownRepKey] = useState(null)
   const [peeks, setPeeks] = useState(0)
   const [settingsAnchor, setSettingsAnchor] = useState(null)
+  const [copyResult, setCopyResult] = useState(null)
   const lastPeekedRepKey = useRef(null)
   const peekPressStartedAt = useRef(null)
   // Each submit gets a token; switching level bumps it so a run still in flight can't apply its result.
@@ -251,6 +254,21 @@ export default function RapidFireMode({ onExit }) {
   }, [repKey])
   const hideExample = useCallback(() => setShownRepKey(null), [])
   const toggleExample = useCallback(() => (exampleShown ? hideExample() : showExample()), [exampleShown, hideExample, showExample])
+
+  async function copyExample() {
+    try {
+      await navigator.clipboard.writeText(step.code)
+      setCopyResult({ repKey, label: 'Copied' })
+    } catch {
+      setCopyResult({ repKey, label: "Couldn't copy" })
+    }
+  }
+  useEffect(() => {
+    if (!copyResult) return undefined
+    const timer = setTimeout(() => setCopyResult(null), COPY_LABEL_MS)
+    return () => clearTimeout(timer)
+  }, [copyResult])
+  const copyLabel = copyResult?.repKey === repKey ? copyResult.label : 'Copy'
 
   // Ctrl+Space: a quick press toggles the example, a held press shows it until the keys are released.
   // Listening on the window in the capture phase keeps the editor from also handling the keys.
@@ -445,11 +463,15 @@ export default function RapidFireMode({ onExit }) {
             </Box>}
           </Box>
           <Box>
-            <Stack direction="row" sx={{ alignItems: 'baseline', gap: 1, mb: 0.75 }}>
+            <Stack direction="row" sx={{ alignItems: 'center', gap: 1, mb: 0.5, minHeight: { xs: 40, md: 32 } }}>
               <Typography sx={{ ...sectionLabel, mb: 0 }}>Type this</Typography>
               {!alwaysShowExample && <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
                 {exampleShown ? `${phone ? 'Tap' : 'Click'} to blur` : phone ? 'Tap to unblur' : 'Click or Ctrl+Space to unblur'}
               </Typography>}
+              {/* Only while the code is readable. Keeps focus in the editor, so it can be pasted right away. */}
+              {exampleShown && <Button size="small" color="inherit" onMouseDown={event => event.preventDefault()} onClick={copyExample} aria-live="polite"
+                startIcon={copyLabel === 'Copied' ? <CheckIcon /> : <ContentCopyIcon />}
+                sx={{ ml: 'auto', minHeight: { xs: 40, md: 32 }, flexShrink: 0, textTransform: 'none', color: copyLabel === 'Copied' ? 'success.main' : 'text.secondary' }}>{copyLabel}</Button>}
             </Stack>
             {/* Blurred until the learner peeks. Pressing it keeps focus in the editor, so a phone keyboard stays open. */}
             <Box component="pre" role={alwaysShowExample ? undefined : 'button'} tabIndex={alwaysShowExample ? undefined : 0}
