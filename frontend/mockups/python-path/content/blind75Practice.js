@@ -29,7 +29,7 @@ const fullSolution = 'class Solution:\n    def lengthOfLongestSubstring(self, s)
 const countStep = lesson({
   id: 'sw-count-character', track: 'patterns', unit: 'P06', title: 'Add the incoming character',
   prompt: 'Write add_character(counts, char). Increase the count for char in place. A new character starts at one.',
-  starter: 'def add_character(counts, char):\n    pass\n',
+  starter: 'def add_character(counts, char):\n    \n',
   solution: 'def add_character(counts, char):\n    counts[char] = counts.get(char, 0) + 1\n',
   tests: [check('New character', 'counts = {}\nadd_character(counts, "a")\nassert counts == {"a": 1}'), check('Repeated character', 'counts = {"a": 1}\nadd_character(counts, "a")\nassert counts == {"a": 2}'), check('Preserve other characters', 'counts = {"b": 2}\nadd_character(counts, "a")\nassert counts == {"a": 1, "b": 2}')],
   hints: ['Use counts.get(char, 0) to handle a new key.', 'Assign the old count plus one back to counts[char].'],

@@ -111,6 +111,9 @@ def grade_request(payload):
             if name.endswith(".py"):
                 trees.append(ast.parse(source, filename=name))
     except SyntaxError as error:
+        empty = re.match(r"expected an indented block after function definition on line (\d+)", error.msg or "")
+        if empty:
+            return result(False, "Write the function body", f"{error.filename}, line {empty[1]}: add your indented code under this function, then run it.")
         return result(False, "A small syntax fix", f"{error.filename}, line {error.lineno}: {error.msg}.")
     if not any(tree.body for tree in trees):
         return result(False, "Start with some Python", "Write your solution in the editor, then run it.")

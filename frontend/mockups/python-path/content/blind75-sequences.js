@@ -145,7 +145,7 @@ for center in range(len(s)):
 return total`,c('countSubstrings',[['"abc"','3'],['"aaa"','6'],['""','0']])),
   p(271,'encode','strings','Implement Codec.encode(strings) and Codec.decode(text) to round-trip arbitrary strings, including empty strings and delimiter characters.', '',[
     check('Round trip','for words in [[],[""],["api","db"],["3#abc","#","","a\\nb"]]:\n    encoded=Codec().encode(words)\n    assert type(encoded) is str\n    assert Codec().decode(encoded)==words'),
-  ],{initialFiles:{'main.py':'class Codec:\n    def encode(self, strings):\n        pass\n\n    def decode(self, text):\n        pass\n'},solutionFiles:{'main.py':`class Codec:
+  ],{initialFiles:{'main.py':'class Codec:\n    def encode(self, strings):\n        \n\n    def decode(self, text):\n        \n'},solutionFiles:{'main.py':`class Codec:
     def encode(self,strings):
         return ''.join(str(len(word))+'#'+word for word in strings)
     def decode(self,text):

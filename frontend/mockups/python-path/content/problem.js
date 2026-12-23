@@ -11,7 +11,7 @@ export function problem(id, method, args, prompt, body, tests, extra={}) {
   return lesson({
     id:`b75-${id}`, skillId:`b75-${id}`, unit:metadata.module_id, track:'blind75',
     title:metadata.title, prompt, structures:true,
-    starter:`class Solution:\n    def ${method}(self${args ? ', '+args : ''}):\n        # Write your solution here\n        pass\n`,
+    starter:`class Solution:\n    def ${method}(self${args ? ', '+args : ''}):\n        # Write your solution here\n        \n`,
     solution:`class Solution:\n    def ${method}(self${args ? ', '+args : ''}):\n${body.split('\n').map(line=>'        '+line).join('\n')}\n`,
     tests, problemId:id, url:metadata.url,
     hints:[metadata.preparation_drill,'State what your loop, recursion or DP state represents. Test the smallest boundary before the ordinary case.'],
