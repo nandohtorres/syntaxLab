@@ -9,7 +9,7 @@ function signatureStub(solution, prompt) {
   const definitions = (solution ?? '').split('\n').filter(line => /^def \w+\(/.test(line))
   const match = definitions.length === 1 && definitions[0].match(/^def (\w+)\(([^)]*)\):\s*$/)
   if (!match || match[2].includes('=') || !prompt.startsWith(`Write ${match[1]}(`)) return null
-  return `${definitions[0].trimEnd()}\n    # Write your code here\n    pass\n`
+  return `${definitions[0].trimEnd()}\n    # Write your code here\n    \n`
 }
 
 export function lesson({ id, unit, title, prompt, solution, tests, starter, files, solutionFiles, hints, note, track = 'foundations', variant = 0, skillId = id, ...extra }) {

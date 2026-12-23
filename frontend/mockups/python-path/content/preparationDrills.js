@@ -27,7 +27,7 @@ const rows = [
 export const preparationDrills = rows.map(([id, unit, title, signature, prompt, body, code, why]) => lesson({
   id: `prepare-${id}`, unit, track: 'patterns', title,
   prompt: `Write ${signature}. ${prompt}`,
-  starter: `def ${signature}:\n    pass\n`,
+  starter: `def ${signature}:\n    \n`,
   solution: `def ${signature}:\n${body.split('\n').map(line => `    ${line}`).join('\n')}\n`,
   tests: [check('Preparation behavior', code)], checkpointAnswer: why,
 }))

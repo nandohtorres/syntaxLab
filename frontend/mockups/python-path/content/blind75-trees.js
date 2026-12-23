@@ -29,7 +29,7 @@ while queue:
     answer.append(row)
 return answer`,c('levelOrder',[['tree_from([3,9,20,None,None,15,7])','[[3],[9,20],[15,7]]'],['None','[]']])),
   p(297,'serialize','root','Implement Codec.serialize(root) returning text and Codec.deserialize(text) rebuilding the tree. Round-trip values and missing-child structure with no retained instance state.', '',[check('Round-trip structure across instances','for values in [[],[1],[1,None,2,3],[-1,-2,3]]:\n    source=tree_from(values)\n    encoded=Codec().serialize(source)\n    assert type(encoded) is str\n    decoded=Codec().deserialize(encoded)\n    assert tree_values(decoded)==tree_values(source)\n    if source: assert decoded is not source')],{
-    initialFiles:{'main.py':'class Codec:\n    def serialize(self, root):\n        pass\n\n    def deserialize(self, text):\n        pass\n'},
+    initialFiles:{'main.py':'class Codec:\n    def serialize(self, root):\n        \n\n    def deserialize(self, text):\n        \n'},
     solutionFiles:{'main.py':`class Codec:
     def serialize(self,root):
         values=[]
@@ -85,7 +85,7 @@ while root or stack:
     elif p.val>root.val and q.val>root.val: root=root.right
     else: return root`,[check('Split and ancestor cases use existing nodes','root=tree_from([6,2,8,0,4,7,9,None,None,3,5])\nassert Solution().lowestCommonAncestor(root,root.left,root.right) is root\nassert Solution().lowestCommonAncestor(root,root.left,root.left.right) is root.left')]),
   p(208,'insert','word','Implement Trie with insert(word), search(word) and startsWith(prefix). A prefix alone is not a stored word.', '',[check('Words versus prefixes','t=Trie()\nt.insert("apple")\nassert t.search("apple") is True and t.search("app") is False\nassert t.startsWith("app") is True\nt.insert("app")\nassert t.search("app") is True\nassert t.startsWith("z") is False')],{
-    initialFiles:{'main.py':'class Trie:\n    def __init__(self):\n        pass\n    def insert(self, word):\n        pass\n    def search(self, word):\n        pass\n    def startsWith(self, prefix):\n        pass\n'},
+    initialFiles:{'main.py':'class Trie:\n    def __init__(self):\n        \n    def insert(self, word):\n        \n    def search(self, word):\n        \n    def startsWith(self, prefix):\n        \n'},
     solutionFiles:{'main.py':`class Trie:
     def __init__(self): self.root={}
     def insert(self,word):
@@ -104,7 +104,7 @@ while root or stack:
     def startsWith(self,prefix): return self.find(prefix) is not None`},
   }),
   p(211,'addWord','word','Implement WordDictionary.addWord(word) and search(pattern). A dot in the pattern matches exactly one character.', '',[check('Wildcard and literal searches','d=WordDictionary()\nfor word in ["bad","dad","mad"]: d.addWord(word)\nassert d.search("pad") is False\nassert d.search("bad") is True\nassert d.search(".ad") is True\nassert d.search("b..") is True\nassert d.search("..") is False')],{
-    initialFiles:{'main.py':'class WordDictionary:\n    def __init__(self):\n        pass\n    def addWord(self, word):\n        pass\n    def search(self, pattern):\n        pass\n'},
+    initialFiles:{'main.py':'class WordDictionary:\n    def __init__(self):\n        \n    def addWord(self, word):\n        \n    def search(self, pattern):\n        \n'},
     solutionFiles:{'main.py':`class WordDictionary:
     def __init__(self): self.root={}
     def addWord(self,word):
@@ -139,7 +139,7 @@ return list(found)`,[check('Find multiple words','board=[["o","a","a","n"],["e",
   p(347,'topKFrequent','nums, k','Return the k most frequent values, in any order. Fixtures have no frequency tie at the cutoff.',`counts=Counter(nums)
 return heapq.nlargest(k,counts,key=counts.get)`,[check('Top frequencies','assert set(Solution().topKFrequent([1,1,1,2,2,3],2))=={1,2}'),check('One value','assert Solution().topKFrequent([4],1)==[4]')]),
   p(295,'addNum','num','Implement MedianFinder.addNum(num) and findMedian(), returning the median after insertions. findMedian is only called with a nonempty stream.', '',[check('Odd and even sizes','m=MedianFinder()\nm.addNum(1)\nm.addNum(2)\nassert m.findMedian()==1.5\nm.addNum(3)\nassert m.findMedian()==2'),check('Negative numbers and duplicates','m=MedianFinder()\nfor value in [-2,-2,8,10]: m.addNum(value)\nassert m.findMedian()==3')],{
-    initialFiles:{'main.py':'class MedianFinder:\n    def __init__(self):\n        pass\n    def addNum(self, num):\n        pass\n    def findMedian(self):\n        pass\n'},
+    initialFiles:{'main.py':'class MedianFinder:\n    def __init__(self):\n        \n    def addNum(self, num):\n        \n    def findMedian(self):\n        \n'},
     solutionFiles:{'main.py':`class MedianFinder:
     def __init__(self): self.low=[]; self.high=[]
     def addNum(self,num):
